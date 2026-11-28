@@ -14,6 +14,11 @@
     <SwInstallDir Condition="'$(SwInstallDir)' == ''">C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS</SwInstallDir>
   </PropertyGroup>
 
+  <!-- Workgroup PDM interop is optional: compile its casts only if it is installed. -->
+  <PropertyGroup Condition="Exists('$(SwInstallDir)\api\redist\PDMWorks.Interop.pdmworks.dll')">
+    <DefineConstants>$(DefineConstants);SWPY_PDMWORKS</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="pythonnet" Version="3.2.0" />
     <PackageReference Include="Scintilla5.NET" Version="7.0.0" />
@@ -114,7 +119,7 @@
       <EmbedInteropTypes>false</EmbedInteropTypes>
       <Private>false</Private>
     </Reference>
-    <Reference Include="PDMWorks.Interop.pdmworks">
+    <Reference Include="PDMWorks.Interop.pdmworks" Condition="Exists('$(SwInstallDir)\api\redist\PDMWorks.Interop.pdmworks.dll')">
       <HintPath>$(SwInstallDir)\api\redist\PDMWorks.Interop.pdmworks.dll</HintPath>
       <EmbedInteropTypes>false</EmbedInteropTypes>
       <Private>false</Private>

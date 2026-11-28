@@ -116,6 +116,11 @@ LIBRARIES = [
     ("pdmworks", r"api\redist\PDMWorks.Interop.pdmworks.dll", "Workgroup PDM (legacy)"),
 ]
 
+# Libraries whose interop assembly is missing from some installations (e.g. SOLIDWORKS Design /
+# 3DEXPERIENCE "for Makers" ships no PDMWorks interop). Their cast class is wrapped in #if and the
+# symbol is defined by SwPy.AddIn.csproj only when the assembly exists, so the add-in still builds.
+OPTIONAL_LIBRARIES = {"pdmworks": "SWPY_PDMWORKS"}
+
 
 def _is_event(t):
     """COM event plumbing (DFooEvents, DFooEvents_Event): not useful as casts, unsafe to probe."""
@@ -166,11 +171,17 @@ def gen_libraries():
         namespace = types[0].Namespace
         ifaces = sorted(t.Name for t in types if t.IsInterface and t.Namespace == namespace and not _is_event(t))
         cls = f"Cast_{name}"
+        symbol = OPTIONAL_LIBRARIES.get(name)
+        if symbol:
+            cs += [f"#if {symbol}   // optional interop: compiled only if installed (see SwPy.AddIn.csproj)"]
         cs += [f"    /// <summary>{title}: typed casts for {namespace}.</summary>",
                f"    public static class {cls}", "    {"]
         cs += [f"        public static global::{namespace}.{n} {n}(object o) => (global::{namespace}.{n})o;"
                for n in ifaces]
-        cs += ["    }", ""]
+        cs += ["    }"]
+        if symbol:
+            cs += ["#endif"]
+        cs += [""]
         n_enums = _write_enums(asm, os.path.join(libs_dir, name + ".py"), title)
         meta.append(f"    {name!r}: {{'title': {title!r}, 'namespace': {namespace!r}, "
                     f"'assembly': {asm.GetName().Name!r}, 'file': {rel!r}, 'casts': {cls!r}, "

@@ -953,6 +953,7 @@ namespace SwPy.Scripting.Libraries
         public static global::EdmLib.UnknownPos UnknownPos(object o) => (global::EdmLib.UnknownPos)o;
     }
 
+#if SWPY_PDMWORKS   // optional interop: compiled only if installed (see SwPy.AddIn.csproj)
     /// <summary>Workgroup PDM (legacy): typed casts for PDMWorks.Interop.pdmworks.</summary>
     public static class Cast_pdmworks
     {
@@ -1001,5 +1002,6 @@ namespace SwPy.Scripting.Libraries
         public static global::PDMWorks.Interop.pdmworks.PDMWUser PDMWUser(object o) => (global::PDMWorks.Interop.pdmworks.PDMWUser)o;
         public static global::PDMWorks.Interop.pdmworks.PDMWUsers PDMWUsers(object o) => (global::PDMWorks.Interop.pdmworks.PDMWUsers)o;
     }
+#endif
 
 }
